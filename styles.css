@@ -360,3 +360,41 @@ html:lang(ar) :is(h2, h3), html:lang(zh) :is(h2, h3) { font-family: inherit; }
 @media (max-width: 690px) {
   .artwork-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* --- Improvements --- */
+.hero h1 { letter-spacing: -.04em; }
+h2, .shop-heading h1 { letter-spacing: -.025em; }
+
+/* Titles in Latin or Chinese script still line up right on the Arabic pages */
+html[dir="rtl"] main [dir="auto"] { text-align: right; }
+
+/* The red seal is stamped on paper, so it stays readable on the dark theme */
+.seal-art { background: #f4ead7; border-color: #d9c39c; }
+.seal-art img, .brand img { filter: none; }
+.brand img { background: #f4ead7; border-radius: 50%; padding: 3px; object-fit: contain; }
+
+.about-wrap .about-welcome { color: var(--paper) !important; font-size: 1.09rem; line-height: 1.68; }
+.about p.about-welcome:not(.eyebrow) { max-width: 56ch; margin-bottom: 12px; }
+.about p.about-welcome + p:not(.eyebrow) { margin-top: 0; }
+.about-links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+
+.filters button { min-height: 44px; padding-inline: 14px; }
+.language-form select { min-height: 44px; }
+.close { width: 44px; height: 44px; }
+.footer-link, .footer-nav a { display: inline-flex; align-items: center; min-height: 36px; }
+.footer-languages { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.footer-languages a { display: inline-flex; align-items: center; min-height: 36px; }
+.footer-languages [aria-current] { color: var(--gold); }
+
+.shop-photo:not(.heritage-photo):not(.shop-photo-empty) { padding: 0; }
+.shop-photo:not(.heritage-photo):not(.shop-photo-empty) { position: relative; overflow: hidden; }
+.shop-photo:not(.heritage-photo):not(.shop-photo-empty) img { position: absolute; inset: 0; object-fit: cover; }
+.shop-photo:not(.heritage-photo) { aspect-ratio: 1.05; }
+.shop-photo.shop-photo-empty { aspect-ratio: 2.3; display: grid; place-content: center; justify-items: center; gap: 10px; color: #5f5748; font-size: .86rem; }
+.shop-photo-empty img { width: 72px; height: auto; opacity: .3; }
+
+@media (max-width: 530px) {
+  /* Shorter header; YouTube and TikTok links remain in About and the footer */
+  .masthead .header-socials { display: none; }
+  .nav-wrap { grid-template-areas: "brand language" "nav nav"; }
+}

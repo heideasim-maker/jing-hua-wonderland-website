@@ -6,9 +6,8 @@ const number = new Intl.NumberFormat(siteContent.locale);
 const formatCount = (label, count) => label.replace("{n}", number.format(count));
 
 document.querySelector("[data-language]")?.addEventListener("change", event => {
-  const url = new URL(location.href);
-  if (event.target.value === "en") url.searchParams.delete("lang");
-  else url.searchParams.set("lang", event.target.value);
+  const url = new URL(event.target.value, document.baseURI);
+  url.hash = location.hash;
   location.assign(url);
 });
 const filters = document.querySelectorAll("[data-filter]");
@@ -40,9 +39,9 @@ let origin = null;
 function safeLink(value) {
   if (!value) return "";
   try {
-    if (value.startsWith("/") && !value.startsWith("//")) return new URL(value, location.origin).origin === location.origin ? value : "";
     if (value.startsWith("#")) return value;
-    const url = new URL(value);
+    const url = new URL(value, document.baseURI);
+    if (url.protocol === location.protocol && url.host === location.host) return url.href;
     return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
   } catch { return ""; }
 }
@@ -78,7 +77,7 @@ for (const button of document.querySelectorAll("[data-project]")) {
       projectLink.href = href;
       projectLink.target = href.startsWith("https:") ? "_blank" : "_self";
       projectLink.rel = "noreferrer";
-      const host = new URL(href, location.origin).hostname;
+      const host = new URL(href).hostname;
       projectLink.textContent = (host === "youtube.com" || host.endsWith(".youtube.com")) ? labels.youtubeLink : labels.projectLink;
     }
     watchFromDetails.hidden = !safeLink(activeTrack.video);
