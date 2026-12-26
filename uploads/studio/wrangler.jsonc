@@ -1,0 +1,16 @@
+{
+  "name": "jing-hua-studio",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "preview_urls": false,
+  "assets": { "directory": "page", "binding": "PAGE", "run_worker_first": true },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "jing-hua-media" }],
+  "vars": {
+    // From Cloudflare Access. Neither is secret. While they are empty, nobody can get in.
+    "TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "PLAYER": "",
+    // Stops before Cloudflare's 10 GB of free storage is used up.
+    "STORAGE_LIMIT_GB": "9"
+  }
+}

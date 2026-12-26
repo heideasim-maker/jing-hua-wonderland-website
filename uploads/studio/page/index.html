@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Upload | Jing Hua Wonderland</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Add music or video</h1>
+    <form id="form">
+      <label for="file">MP3, MP4 or MOV file</label>
+      <input id="file" type="file" accept=".mp3,.mp4,.mov,audio/mpeg,video/mp4,video/quicktime" required>
+      <p class="note" id="file-note" role="status" hidden></p>
+
+      <label for="title">Title</label>
+      <input id="title" type="text" maxlength="200" autocomplete="off" required>
+
+      <label for="cover">Cover picture <span>(optional)</span></label>
+      <input id="cover" type="file" accept="image/*">
+      <img id="cover-preview" alt="Your cover picture" hidden>
+
+      <button class="primary" id="publish">Publish</button>
+      <button type="button" id="cancel" hidden>Cancel</button>
+      <progress id="progress" max="100" value="0" aria-label="Upload progress" hidden></progress>
+      <p id="status" role="status"></p>
+    </form>
+
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">On your website</h2>
+      <p class="space" id="space"></p>
+      <ul id="songs"></ul>
+      <p id="empty" hidden>Nothing here yet. Your first upload will show up here.</p>
+    </section>
+  </main>
+</body>
+</html>

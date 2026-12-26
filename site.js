@@ -181,8 +181,59 @@ loadList("settings.json").then(settings => {
       actions.prepend(link);
     }
   }
+  if (settings.uploads) showUploads(settings.uploads);
   setUpInquiries(settings.inquiries || {});
 }).catch(problem => console.error("The settings could not be used:", problem));
+
+/* Songs and videos added through the private upload page (see uploads/) */
+function uploadCard(song, address) {
+  const card = make("li", "upload-card");
+  const source = `${address}/${song.file}`;
+  const cover = song.cover ? `${address}/${song.cover}` : "";
+  const name = make("h3", "", song.title);
+  name.dir = titleDirection;
+  let image;
+  if (cover) {
+    image = make("img");
+    image.loading = "lazy";
+    image.alt = "";
+    image.src = cover;
+  } else {
+    image = make("span", "upload-seal");
+  }
+  if (song.kind === "video") {
+    const button = make("button", "button outline play-button", labels.watch);
+    button.type = "button";
+    button.setAttribute("aria-label", `${labels.watch}: ${song.title}`);
+    button.addEventListener("click", () => playFile(source, song.title, cover));
+    card.append(image, name, button);
+    return card;
+  }
+  const audio = make("audio");
+  audio.controls = true;
+  audio.preload = "none";
+  audio.src = source;
+  audio.setAttribute("aria-label", `${labels.listen} ${song.title}`);
+  audio.addEventListener("error", () => audio.replaceWith(make("p", "", labels.unplayable)));
+  card.append(image, name, audio);
+  return card;
+}
+async function showUploads(address) {
+  try {
+    const response = await fetch(address + "/catalog.json");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const songs = await response.json();
+    if (!songs.length) return;
+    byId("upload-grid").replaceChildren(...songs.map(song => uploadCard(song, address)));
+    byId("uploads").hidden = false;
+  } catch (problem) {
+    console.error("The uploaded songs could not be used:", problem);
+  }
+}
+// Only one thing plays at a time.
+document.addEventListener("play", event => {
+  for (const player of document.querySelectorAll("audio, video")) if (player !== event.target) player.pause();
+}, true);
 
 function setUpInquiries({ formAddress = "", whatsapp = "", email = "" }) {
   const digits = String(whatsapp).replace(/\D/g, "");

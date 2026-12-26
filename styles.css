@@ -106,6 +106,14 @@ html:lang(ar) .hero-description { line-height: 1.8; }
 .video-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; margin-top: clamp(32px, 4vw, 48px); }
 
 /* Featured visual */
+.uploads { padding-top: 0; }
+.upload-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 36px 26px; margin: 0; padding: 0; list-style: none; }
+.upload-card { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; justify-items: start; }
+.upload-card img, .upload-seal { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; object-fit: cover; }
+.upload-seal { background: var(--paper) url("art/seal.png") center / auto 62% no-repeat; }
+.upload-card h3 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+.upload-card audio { width: 100%; }
+
 .visuals { background: linear-gradient(180deg, var(--dusk), var(--night)); }
 .feature { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: center; gap: clamp(36px, 9vw, 130px); }
 .feature-image { position: relative; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: none; aspect-ratio: 4 / 5; }

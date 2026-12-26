@@ -1,0 +1,7 @@
+{
+  "name": "jing-hua-media",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "preview_urls": false,
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "jing-hua-media" }]
+}

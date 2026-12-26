@@ -27,6 +27,18 @@ Pages: `index.html` (English), `zh/`, `ar/` and `ms/`. When you change text, cha
 Leave a value as `""` if you have nothing for it. Anyone can download files placed here, so use previews
 and keep full songs on YouTube.
 
+## Upload page
+
+`uploads/` holds two small Cloudflare Workers that share one R2 bucket, `jing-hua-media`:
+
+- `studio`: the private page for adding, renaming and removing MP3, MP4 and MOV files. Cloudflare Access does the
+  sign-in. Until `TEAM_DOMAIN` and `ACCESS_AUD` are filled in, it lets nobody in.
+- `player`: public and read-only. It gives visitors the list and the files.
+
+Put the player's address in `uploads` in `settings.json` and the "More from Jing Hua" section appears once there is
+something in it. While that value is `""`, the section stays hidden. To publish a Worker, run `npx wrangler deploy`
+in its folder.
+
 ## Update the Latest videos gallery
 
 The gallery reads `videos.json`, newest first. It does not update by itself. To add a video, copy a line and change
