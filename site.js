@@ -1,5 +1,6 @@
 "use strict";
 
+const siteRoot = new URL(".", document.currentScript.src);
 const siteContent = JSON.parse(document.getElementById("site-content").textContent);
 const labels = siteContent.labels;
 const number = new Intl.NumberFormat(siteContent.locale);
@@ -33,6 +34,7 @@ const video = videoDialog.querySelector("video");
 const watchFromDetails = document.getElementById("details-watch");
 const error = document.getElementById("video-error");
 const videoLink = document.getElementById("video-link");
+const audio = document.getElementById("details-audio");
 let activeTrack;
 let origin = null;
 
@@ -80,6 +82,12 @@ for (const button of document.querySelectorAll("[data-project]")) {
       const host = new URL(href).hostname;
       projectLink.textContent = (host === "youtube.com" || host.endsWith(".youtube.com")) ? labels.youtubeLink : labels.projectLink;
     }
+    const audioUrl = safeLink(activeTrack.audio);
+    audio.hidden = !audioUrl;
+    if (audioUrl) {
+      audio.src = audioUrl;
+      audio.setAttribute("aria-label", labels.listen + " " + activeTrack.title);
+    }
     watchFromDetails.hidden = !safeLink(activeTrack.video);
     details.showModal();
   });
@@ -104,77 +112,63 @@ for (const dialog of [details, videoDialog]) {
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener("close", () => { if (!details.open && !videoDialog.open) origin?.focus(); });
 }
+details.addEventListener("close", () => { audio.pause(); audio.removeAttribute("src"); audio.load(); });
 video.addEventListener("error", () => { if (videoDialog.open) error.hidden = false; });
 videoDialog.addEventListener("close", () => { video.pause(); video.removeAttribute("src"); video.load(); });
 
-for (const shop of document.querySelectorAll(".shop")) {
-  const listings = [...shop.querySelectorAll(".shop-card")];
-  const count = shop.querySelector("[data-shop-count]");
-  const search = shop.querySelector("[data-shop-search]");
-  const more = shop.querySelector("[data-shop-more]");
-  const occasion = shop.querySelector("[data-shop-occasion]");
-  const collection = shop.querySelector("[data-shop-collection]");
-  if (!count || !search) continue;
-  const pageSize = 12;
-  let limit = pageSize;
-  const simplify = value => value.toLocaleLowerCase().normalize("NFKC").replace(/[’]/g, "'");
-  function update(focusAt = -1) {
-    const query = simplify(search.value.trim());
-    const selectedOccasion = occasion?.value;
-    const selectedCollection = collection?.value;
-    let total = 0;
-    let nextTitle;
-    for (const listing of listings) {
-      const matches = (!selectedOccasion || listing.dataset.occasion === selectedOccasion)
-        && (!selectedCollection || listing.dataset.collection === selectedCollection)
-        && (!query || simplify(listing.dataset.catalogueText).includes(query));
-      listing.hidden = !matches || total >= limit;
-      if (!matches) continue;
-      if (total === focusAt) nextTitle = listing.querySelector("h3");
-      total += 1;
+// settings.json holds the song files and where inquiries go, shared by all languages.
+fetch(new URL("settings.json", siteRoot), { cache: "no-cache" })
+  .then(response => {
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return response.json();
+  })
+  .then(settings => {
+    for (const project of siteContent.projects) {
+      const files = settings.songs?.[project.id] || {};
+      if (files.audio) project.audio = new URL(files.audio, siteRoot).href;
+      if (files.video) project.video = new URL(files.video, siteRoot).href;
+      if (files.youtube) project.link = files.youtube;
     }
-    if (more) more.hidden = total <= limit;
-    count.textContent = total > limit ? labels.showingItems.replace("{shown}", number.format(limit)).replace("{total}", number.format(total))
-      : total === 0 ? labels.noItems : total === 1 ? labels.oneItem : formatCount(labels.itemCount, total);
-    if (nextTitle) {
-      nextTitle.tabIndex = -1;
-      nextTitle.focus();
+    setUpInquiries(settings.inquiries || {});
+  })
+  .catch(problem => console.error("settings.json could not be used:", problem));
+
+function setUpInquiries({ formAddress = "", whatsapp = "", email = "" }) {
+  const digits = String(whatsapp).replace(/\D/g, "");
+  const address = /^https:\/\//.test(formAddress) ? formAddress : "";
+  if (!address && !digits && !email) return; // Nowhere to send, so the form stays hidden.
+  const form = document.getElementById("contact-form");
+  const status = document.getElementById("contact-status");
+  const button = form.querySelector("button");
+  document.getElementById("contact").hidden = false;
+  for (const link of document.querySelectorAll("[data-contact-link]")) link.hidden = false;
+  if (location.hash === "#contact") document.getElementById("contact").scrollIntoView();
+
+  function report(text, failed = false) {
+    status.toggleAttribute("data-failed", failed);
+    status.textContent = text;
+  }
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    if (!address) {
+      const text = `${data.get("topic")}\n\n${data.get("message")}\n\n${data.get("name")}\n${data.get("email")}`;
+      if (digits) window.open(`https://wa.me/${digits}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      else location.href = `mailto:${email}?subject=${encodeURIComponent("Jing Hua Wonderland: " + data.get("topic"))}&body=${encodeURIComponent(text)}`;
+      report(labels.opened);
+      return;
     }
-  }
-  function applyFilters() {
-    limit = pageSize;
-    update();
-  }
-  search.addEventListener("input", applyFilters);
-  occasion?.addEventListener("change", applyFilters);
-  collection?.addEventListener("change", applyFilters);
-  more?.addEventListener("click", () => {
-    const start = limit;
-    limit += pageSize;
-    update(start);
-  });
-  update();
-}
-
-const artworkDialog = document.getElementById("artwork-dialog");
-const artworkImage = document.getElementById("artwork-image");
-const artworkLink = document.getElementById("full-artwork-link");
-const artworkTitle = document.getElementById("artwork-title");
-let artworkOrigin = null;
-
-for (const button of document.querySelectorAll("[data-artwork]")) {
-  button.addEventListener("click", () => {
-    const source = safeLink(button.dataset.artwork);
-    if (!source) return;
-    const title = button.dataset.artworkTitle || labels.artwork;
-    artworkOrigin = button;
-    artworkTitle.textContent = title;
-    artworkImage.alt = title;
-    artworkImage.src = source;
-    artworkLink.href = source;
-    artworkDialog.showModal();
+    button.disabled = true;
+    report(labels.sending);
+    try {
+      const response = await fetch(address, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      form.reset();
+      report(labels.ok);
+    } catch {
+      report(labels.err, true);
+    } finally {
+      button.disabled = false;
+    }
   });
 }
-artworkDialog.querySelector("[data-close]").addEventListener("click", () => artworkDialog.close());
-artworkDialog.addEventListener("click", event => { if (event.target === artworkDialog) artworkDialog.close(); });
-artworkDialog.addEventListener("close", () => artworkOrigin?.focus());

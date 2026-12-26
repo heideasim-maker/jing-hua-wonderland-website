@@ -1,0 +1,29 @@
+{
+  "inquiries": {
+    "formAddress": "",
+    "whatsapp": "",
+    "email": ""
+  },
+  "songs": {
+    "wind": {
+      "audio": "",
+      "video": "",
+      "youtube": ""
+    },
+    "teri": {
+      "audio": "",
+      "video": "",
+      "youtube": ""
+    },
+    "spring": {
+      "audio": "",
+      "video": "",
+      "youtube": ""
+    },
+    "rest": {
+      "audio": "",
+      "video": "",
+      "youtube": ""
+    }
+  }
+}
