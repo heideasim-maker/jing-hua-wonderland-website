@@ -1,4 +1,13 @@
 // The private upload page. Cloudflare Access does the sign-in; this checks its signed pass on every request.
+import html from "./page/index.html";
+import css from "./page/style.css";
+import script from "./page/app.js";
+
+const PAGE = {
+  "/": [html, "text/html"],
+  "/style.css": [css, "text/css"],
+  "/app.js": [script, "text/javascript"],
+};
 const TYPES = { mp3: "audio/mpeg", mp4: "video/mp4", mov: "video/mp4" }; // Browsers play MOV more often when it is called MP4.
 const FILE = /^files\/[\w-]+\.(mp3|mp4|mov)$/;
 const COVER = /^files\/[\w-]+\.jpg$/;
@@ -164,12 +173,15 @@ export default {
     const url = new URL(request.url);
 
     if (!url.pathname.startsWith("/api/")) {
-      const file = await env.PAGE.fetch(request);
-      const page = new Response(file.body, file);
-      for (const [name, value] of Object.entries(guard)) page.headers.set(name, value);
-      page.headers.set("Content-Security-Policy",
-        `default-src 'self'; img-src 'self' blob: ${env.PLAYER}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`);
-      return page;
+      const [text, type] = PAGE[url.pathname] || [];
+      if (!text) return new Response("Not found", { status: 404, headers: guard });
+      return new Response(text, {
+        headers: {
+          ...guard,
+          "Content-Type": type + "; charset=utf-8",
+          "Content-Security-Policy": "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        },
+      });
     }
     // Only this page may make changes, not another site open in the same browser.
     if (request.method !== "GET" && request.headers.get("Origin") !== url.origin) {

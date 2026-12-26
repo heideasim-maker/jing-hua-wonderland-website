@@ -3,13 +3,13 @@
   "main": "index.js",
   "compatibility_date": "2026-12-01",
   "preview_urls": false,
-  "assets": { "directory": "page", "binding": "PAGE", "run_worker_first": true },
+  "rules": [{ "type": "Text", "globs": ["**/*.css", "**/page/app.js"], "fallthrough": true }],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "jing-hua-media" }],
   "vars": {
-    // From Cloudflare Access. Neither is secret. While they are empty, nobody can get in.
-    "TEAM_DOMAIN": "",
-    "ACCESS_AUD": "",
-    "PLAYER": "",
+    // The first two are from Cloudflare Access. Neither is secret. Without them, nobody can get in.
+    "TEAM_DOMAIN": "https://fancy-dream-8278.cloudflareaccess.com",
+    "ACCESS_AUD": "f9569e9f4f139dd01d867cdb9d547e3f6821ebbc55a342215fa044a90346fe0f",
+    "PLAYER": "https://jing-hua-media.jinghuawonderland.workers.dev",
     // Stops before Cloudflare's 10 GB of free storage is used up.
     "STORAGE_LIMIT_GB": "9"
   }
