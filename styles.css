@@ -109,8 +109,10 @@ html:lang(ar) .hero-description { line-height: 1.8; }
 .uploads { padding-top: 0; }
 .upload-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 36px 26px; margin: 0; padding: 0; list-style: none; }
 .upload-card { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; justify-items: start; }
-.upload-card img, .upload-seal { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; object-fit: cover; }
-.upload-seal { background: var(--paper) url("art/seal.png") center / auto 62% no-repeat; }
+/* Song covers are mostly square. Wide ones are shown whole too, never cropped. */
+.upload-card img, .upload-seal { width: 100%; aspect-ratio: 1; border-radius: 10px; object-fit: contain; }
+.upload-card img { background: var(--dusk); }
+.upload-seal { background: var(--paper) url("art/seal.png") center / 52% no-repeat; }
 .upload-card h3 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
 .upload-card audio { width: 100%; }
 
