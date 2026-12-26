@@ -31,6 +31,7 @@ and keep full songs on YouTube.
 
 The gallery reads `videos.json`, newest first. It does not update by itself. To add a video, copy a line and change
 the `id` (the part after `watch?v=` in the YouTube address), the title and the length.
+If the song is a cover, add `"cover": true` and the page labels it.
 
 ## Inquiry form
 

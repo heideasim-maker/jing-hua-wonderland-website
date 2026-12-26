@@ -331,6 +331,7 @@ html[dir="rtl"] main [dir="auto"] { text-align: right; }
 .video-card:hover .video-picture { border-color: #a8946c; }
 .video-card:hover img { transform: scale(1.04); }
 .video-length { position: absolute; inset-inline-end: 7px; inset-block-end: 7px; padding: 1px 6px; border-radius: 3px; background: #0b121be6; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.video-cover { position: absolute; inset-inline-start: 7px; inset-block-start: 7px; padding: 2px 8px; border-radius: 3px; background: var(--gold); color: #211a14; font-size: .8rem; font-weight: 650; }
 .video-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
 .video-more { display: flex; justify-content: center; margin-top: 28px; }
 .youtube-dialog { width: min(960px, calc(100% - 24px)); padding-bottom: 16px; }

@@ -237,6 +237,12 @@ fetch(new URL("videos.json", siteRoot), { cache: "no-cache" })
         length.textContent = item.length;
         picture.append(length);
       }
+      if (item.cover) {
+        const cover = document.createElement("span");
+        cover.className = "video-cover";
+        cover.textContent = labels.cover;
+        picture.append(cover);
+      }
       title.className = "video-name";
       title.dir = titleDirection;
       title.textContent = item.title;
