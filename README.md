@@ -31,6 +31,8 @@ and keep full songs on YouTube.
 
 The gallery reads `videos.json`, newest first. It does not update by itself. To add a video, copy a line and change
 the `id` (the part after `watch?v=` in the YouTube address), the title and the length.
+`groups` decides which filter buttons show it: `newyear`, `christmas`, `cinematic`, `arabic`, or leave it empty.
+The first video in the list is also the "Latest release" at the top of the page.
 If the song is a cover, add `"cover": true` and the page labels it.
 
 ## Inquiry form
@@ -41,6 +43,13 @@ If the song is a cover, add `"cover": true` and the page labels it.
 - `whatsapp`: a number with country code. Opens WhatsApp with the message filled in. The number is public.
 - `email`: opens the visitor's email app. The address is public.
 
+## When the site has an address
+
+Run `python3 tools/set-address.py https://your-address` once. It adds the tags that Google and link previews need,
+plus `sitemap.xml` and `robots.txt`. Then submit the sitemap in Google Search Console.
+
 ## Preview on your computer
 
 Run `python3 -m http.server` in this folder, then open http://localhost:8000.
+
+Fonts: Marcellus, Hanken Grotesk and Noto Naskh Arabic, under the Open Font License (see `fonts/`).
