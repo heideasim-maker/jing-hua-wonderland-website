@@ -140,6 +140,12 @@ function setUpInquiries({ formAddress = "", whatsapp = "", email = "" }) {
   const form = document.getElementById("contact-form");
   const status = document.getElementById("contact-status");
   const button = form.querySelector("button");
+  if (email) {
+    const direct = document.getElementById("contact-direct");
+    direct.querySelector("a").href = "mailto:" + email;
+    direct.querySelector("a").textContent = email;
+    direct.hidden = false;
+  }
   document.getElementById("contact").hidden = false;
   for (const link of document.querySelectorAll("[data-contact-link]")) link.hidden = false;
   if (location.hash === "#contact") document.getElementById("contact").scrollIntoView();
@@ -172,3 +178,82 @@ function setUpInquiries({ formAddress = "", whatsapp = "", email = "" }) {
     }
   });
 }
+
+// videos.json lists the YouTube videos in the gallery, newest first.
+const youtubeDialog = document.getElementById("youtube-dialog");
+const youtubeFrame = document.getElementById("youtube-frame");
+// Mixed Arabic, Chinese and English titles only read correctly in the page's own direction.
+const titleDirection = document.documentElement.dir === "rtl" ? "auto" : "ltr";
+let youtubeOrigin = null;
+
+function playYouTube(item, button) {
+  const frame = document.createElement("iframe");
+  frame.src = `https://www.youtube-nocookie.com/embed/${item.id}?autoplay=1&rel=0`;
+  frame.title = item.title;
+  frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube refuses to play without it
+  document.getElementById("youtube-title").dir = titleDirection;
+  document.getElementById("youtube-title").textContent = item.title;
+  document.getElementById("youtube-link").href = "https://www.youtube.com/watch?v=" + item.id;
+  youtubeFrame.replaceChildren(frame);
+  youtubeOrigin = button;
+  youtubeDialog.showModal();
+}
+youtubeDialog.querySelector("[data-close]").addEventListener("click", () => youtubeDialog.close());
+youtubeDialog.addEventListener("click", event => { if (event.target === youtubeDialog) youtubeDialog.close(); });
+youtubeDialog.addEventListener("close", () => { youtubeFrame.replaceChildren(); youtubeOrigin?.focus(); });
+
+fetch(new URL("videos.json", siteRoot), { cache: "no-cache" })
+  .then(response => {
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return response.json();
+  })
+  .then(list => {
+    const items = list.filter(item => /^[\w-]{11}$/.test(item.id));
+    if (!items.length) return;
+    const firstShown = 8;
+    const cards = items.map((item, index) => {
+      const card = document.createElement("li");
+      const button = document.createElement("button");
+      const picture = document.createElement("span");
+      const image = document.createElement("img");
+      const title = document.createElement("span");
+      card.hidden = index >= firstShown;
+      button.type = "button";
+      button.className = "video-card";
+      picture.className = "video-picture";
+      image.src = `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`;
+      image.srcset = `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${item.id}/hq720.jpg 1280w`;
+      image.sizes = "(max-width: 920px) 46vw, 290px";
+      image.width = 320;
+      image.height = 180;
+      image.alt = "";
+      image.loading = "lazy";
+      picture.append(image);
+      if (item.length) {
+        const length = document.createElement("span");
+        length.className = "video-length";
+        length.textContent = item.length;
+        picture.append(length);
+      }
+      title.className = "video-name";
+      title.dir = titleDirection;
+      title.textContent = item.title;
+      button.append(picture, title);
+      button.addEventListener("click", () => playYouTube(item, button));
+      card.append(button);
+      return card;
+    });
+    document.getElementById("video-grid").replaceChildren(...cards);
+    const more = document.getElementById("video-more");
+    more.hidden = items.length <= firstShown;
+    more.textContent = formatCount(labels.showAllVideos, items.length);
+    more.addEventListener("click", () => {
+      for (const card of cards) card.hidden = false;
+      more.hidden = true;
+      cards[firstShown].querySelector("button").focus();
+    });
+    document.getElementById("videos").hidden = false;
+  })
+  .catch(problem => console.error("videos.json could not be used:", problem));

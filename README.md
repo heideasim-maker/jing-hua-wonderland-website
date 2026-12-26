@@ -27,9 +27,14 @@ Pages: `index.html` (English), `zh/`, `ar/` and `ms/`. When you change text, cha
 Leave a value as `""` if you have nothing for it. Anyone can download files placed here, so use previews
 and keep full songs on YouTube.
 
-## Turn on the inquiry form
+## Update the Latest videos gallery
 
-The form stays hidden until `settings.json` says where inquiries go. Fill in one:
+The gallery reads `videos.json`, newest first. It does not update by itself. To add a video, copy a line and change
+the `id` (the part after `watch?v=` in the YouTube address), the title and the length.
+
+## Inquiry form
+
+`settings.json` says where inquiries go. If all three are empty, the form is hidden. The first one filled in is used:
 
 - `formAddress`: an address from a form service such as Formspree (`https://formspree.io/f/...`). Your email stays private.
 - `whatsapp`: a number with country code. Opens WhatsApp with the message filled in. The number is public.

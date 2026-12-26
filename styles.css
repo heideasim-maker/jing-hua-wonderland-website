@@ -321,3 +321,25 @@ html[dir="rtl"] main [dir="auto"] { text-align: right; }
 #details-audio { width: 100%; margin-top: 18px; }
 @media (max-width: 760px) { .contact-wrap { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .contact-form { grid-template-columns: 1fr; } }
+
+/* Latest videos */
+.latest { background: #141f2d; border-block-start: 1px solid var(--line); }
+.video-grid { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 26px) clamp(12px, 1.7vw, 24px); }
+.video-card { display: grid; gap: 10px; width: 100%; padding: 0; border: 0; background: none; text-align: start; }
+.video-picture { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #263749; }
+.video-picture img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.video-card:hover .video-picture { border-color: #a8946c; }
+.video-card:hover img { transform: scale(1.04); }
+.video-length { position: absolute; inset-inline-end: 7px; inset-block-end: 7px; padding: 1px 6px; border-radius: 3px; background: #0b121be6; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.video-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
+.video-more { display: flex; justify-content: center; margin-top: 28px; }
+.youtube-dialog { width: min(960px, calc(100% - 24px)); padding-bottom: 16px; }
+.youtube-dialog h2 { margin: 0; padding: 16px 64px 14px 20px; font-size: clamp(1.1rem, 2.4vw, 1.5rem); letter-spacing: 0; line-height: 1.35; }
+[dir="rtl"] .youtube-dialog h2 { padding: 16px 20px 14px 64px; text-align: right; }
+.youtube-frame { aspect-ratio: 16 / 9; max-height: 74dvh; width: 100%; background: #000; }
+.youtube-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.youtube-dialog .text-link { margin: 14px 20px 0; }
+.contact-direct { margin-top: 16px; color: var(--muted); }
+.contact-direct .text-link { overflow-wrap: anywhere; }
+@media (max-width: 920px) { .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .video-picture img { transition: none; } }
